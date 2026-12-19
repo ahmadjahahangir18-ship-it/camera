@@ -88,7 +88,7 @@ class MainActivity : ComponentActivity() {
         val chips = names.mapIndexed { i, name ->
             label(name).apply {
                 setOnClickListener { look = i; refreshLooks(looks) }
-                looks.addView(this, LinearLayout.LayoutParams(0, dp(36), 1f).apply { marginStart = dp(3); marginEnd = dp(3) })
+                looks.addView(this, LinearLayout.LayoutParams(dp(78), dp(36)).apply { marginStart = dp(3); marginEnd = dp(3) })
             }
         }
         refreshLooks(looks)
@@ -164,7 +164,7 @@ class MainActivity : ComponentActivity() {
                 if (!provider.hasCamera(selector)) { front = !front; status.text = "Camera unavailable"; return@addListener }
                 val live = Preview.Builder().build().also { it.setSurfaceProvider(preview.surfaceProvider) }
                 val photo = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
-                    .setJpegQuality(96).setFlashMode(currentFlash()).build()
+                    .setJpegQuality(100).setFlashMode(currentFlash()).build()
                 provider.unbindAll()
                 camera = provider.bindToLifecycle(this, selector, live, photo)
                 capture = photo
@@ -211,6 +211,15 @@ class MainActivity : ComponentActivity() {
         }
         countdown(delaySeconds)
     }
+    private fun palette(t: Float, r: Float, g: Float, b: Float, ro: Float, go: Float, bo: Float, saturation: Float): FloatArray {
+        val m = ColorMatrix(floatArrayOf(
+            1f+(r-1f)*t,0f,0f,0f,ro*t,
+            0f,1f+(g-1f)*t,0f,0f,go*t,
+            0f,0f,1f+(b-1f)*t,0f,bo*t,
+            0f,0f,0f,1f,0f))
+        m.postConcat(ColorMatrix().apply { setSaturation(1f+(saturation-1f)*t) })
+        return m.array
+    }
     private fun saveEdited(file: File, style: Int, amount: Int): android.net.Uri? {
         // ImageDecoder applies JPEG orientation. Keep the original pixel dimensions.
         val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, _, _ ->
@@ -230,6 +239,16 @@ class MainActivity : ComponentActivity() {
             }
             2 -> matrix.set(floatArrayOf(1f+.08f*t,0f,0f,0f,5f*t, 0f,1f+.02f*t,0f,0f,2f*t, 0f,0f,1f-.10f*t,0f,-4f*t, 0f,0f,0f,1f,0f))
             3 -> matrix.setSaturation(1f-t)
+            4 -> matrix.set(palette(t, .96f, 1.03f, 1.08f, -5f, 2f, 7f, 1.12f))
+            5 -> matrix.set(palette(t, 1.06f, 1.01f, .88f, 7f, 3f, 0f, .78f))
+            6 -> matrix.set(palette(t, .94f, 1.01f, 1.09f, -3f, 0f, 4f, 1.02f))
+            7 -> matrix.set(palette(t, 1.02f, 1.02f, 1.02f, 0f, 0f, 0f, 1.48f))
+            8 -> matrix.set(palette(t, 1.02f, 1.01f, 1f, 5f, 5f, 5f, .88f))
+            9 -> {
+                matrix.setSaturation(1f-t)
+                val contrast = palette(t, 1.3f, 1.3f, 1.3f, -38f, -38f, -38f, 1f)
+                matrix.postConcat(contrast)
+            }
         }
         paint.colorFilter = ColorMatrixColorFilter(matrix)
         canvas.drawBitmap(bitmap, 0f, 0f, paint)
@@ -250,7 +269,7 @@ class MainActivity : ComponentActivity() {
         val resolver = contentResolver
         val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: run { output.recycle(); return null }
         try {
-            resolver.openOutputStream(uri)?.use { check(output.compress(Bitmap.CompressFormat.JPEG, 96, it)) } ?: error("No output stream")
+            resolver.openOutputStream(uri)?.use { check(output.compress(Bitmap.CompressFormat.JPEG, 100, it)) } ?: error("No output stream")
             values.clear(); values.put(MediaStore.Images.Media.IS_PENDING, 0)
             resolver.update(uri, values, null, null)
         } catch (e: Exception) { resolver.delete(uri, null, null); throw e }
