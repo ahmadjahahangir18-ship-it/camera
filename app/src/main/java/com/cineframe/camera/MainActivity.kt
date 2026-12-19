@@ -247,7 +247,7 @@ class MainActivity : ComponentActivity() {
             9 -> {
                 matrix.setSaturation(1f-t)
                 val contrast = palette(t, 1.3f, 1.3f, 1.3f, -38f, -38f, -38f, 1f)
-                matrix.postConcat(contrast)
+                matrix.postConcat(ColorMatrix(contrast))
             }
         }
         paint.colorFilter = ColorMatrixColorFilter(matrix)
