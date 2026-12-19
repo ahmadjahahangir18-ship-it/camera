@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var flash: TextView
     private lateinit var timer: TextView
     private lateinit var zoomLabel: TextView
-    private var camera: Camera? = null
+    private var camera: androidx.camera.core.Camera? = null
     private var capture: ImageCapture? = null
     private var front = false
     private var flashMode = 0
