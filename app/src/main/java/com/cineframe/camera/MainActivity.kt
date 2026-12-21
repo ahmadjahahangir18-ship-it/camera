@@ -65,8 +65,13 @@ class MainActivity : ComponentActivity() {
         flash = label("Flash off")
         timer = label("Timer off")
         header.addView(flash, dp(78), -1); header.addView(timer, dp(78), -1)
+        flash.textSize = 12f; timer.textSize = 12f
+        flash.typeface = Typeface.DEFAULT_BOLD; timer.typeface = Typeface.DEFAULT_BOLD
         column.addView(header, -1, dp(52))
-        val viewArea = FrameLayout(this)
+        val viewArea = FrameLayout(this).apply {
+            background = bg(0xff172127.toInt(), 16)
+            clipToOutline = true
+        }
         preview = PreviewView(this).apply { scaleType = PreviewView.ScaleType.FILL_CENTER }
         viewArea.addView(preview, FrameLayout.LayoutParams(-1, -1))
         val grid = GridViewOverlay()
@@ -75,13 +80,13 @@ class MainActivity : ComponentActivity() {
         viewArea.addView(status, FrameLayout.LayoutParams(-2, dp(30), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(12) })
         zoomLabel = label("1.0×").apply { background = bg(0xaa000000.toInt(), 18) }
         viewArea.addView(zoomLabel, FrameLayout.LayoutParams(dp(58), dp(34), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(12) })
-        column.addView(viewArea, LinearLayout.LayoutParams(-1, 0, 1f))
+        column.addView(viewArea, LinearLayout.LayoutParams(-1, 0, 1f).apply { marginStart = dp(12); marginEnd = dp(12) })
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(12), dp(10), dp(12), dp(10)); setBackgroundColor(0xff111318.toInt())
         }
         column.addView(panel, -1, -2)
-        panel.addView(label("CINEMATIC LOOK", 11f).apply { letterSpacing = .18f; setTextColor(0xffffc76b.toInt()) }, -1, dp(22))
+        panel.addView(label("CINEMATIC LOOK", 11f).apply { letterSpacing = .18f; setTextColor(0xffffc76b.toInt()); gravity = Gravity.START or Gravity.CENTER_VERTICAL; setPadding(dp(6), 0, 0, 0) }, -1, dp(26))
         val looks = LinearLayout(this).apply { gravity = Gravity.CENTER }
         panel.addView(looks, -1, dp(44))
         val names = listOf("Natural", "Cinema", "Golden", "Mono")
@@ -106,8 +111,9 @@ class MainActivity : ComponentActivity() {
         })
         val controls = LinearLayout(this).apply { gravity = Gravity.CENTER }
         val gallery = label("Gallery", 13f).apply { setOnClickListener { openGallery() } }
-        shutter = label("●", 36f).apply {
-            background = bg(0xff34363b.toInt(), 40, 0xffffc76b.toInt())
+        shutter = label("●", 44f).apply {
+            includeFontPadding = false
+            background = bg(0xff101216.toInt(), 40, 0xffffc76b.toInt())
             setTextColor(0xffffc76b.toInt()); contentDescription = "Take photo"
             setOnClickListener { takePhoto() }
         }
@@ -171,7 +177,7 @@ class MainActivity : ComponentActivity() {
                 flash.isEnabled = camera?.cameraInfo?.hasFlashUnit() == true
                 flash.alpha = if (flash.isEnabled) 1f else .45f
                 camera?.cameraInfo?.zoomState?.observe(this) { zoomLabel.text = String.format(java.util.Locale.US, "%.1f×", it.zoomRatio) }
-                status.text = "Tap to focus · Quality priority"
+                status.text = "QUALITY · JPEG"
             } catch (e: Exception) { status.text = "Camera unavailable" }
         }, main)
     }
